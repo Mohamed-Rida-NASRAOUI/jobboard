@@ -1,67 +1,28 @@
 <?php
-include 'header.php';
+require_once 'fonctions.php';
 require_once 'connexion.php';
+exiger_connexion();
 
-if (!isset($_SESSION['user_id'])) { header('Location: login.php'); exit; }
-
-$id = $_GET['id'] ?? null;
-if (!$id) { header('Location: offres.php'); exit; }
-
+$id = (int) ($_GET['id'] ?? 0);
 $stmt = $pdo->prepare("SELECT * FROM offres WHERE id = ? AND user_id = ?");
 $stmt->execute([$id, $_SESSION['user_id']]);
 $offre = $stmt->fetch();
-
-if (!$offre) { echo "<p>Offre introuvable.</p>"; exit; }
+if (!$offre) { header('Location: mon_espace.php'); exit; }
 
 $erreur = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $titre = trim($_POST['titre']);
-    $description = trim($_POST['description']);
-    $salaire = $_POST['salaire'] ?: null;
-    $lieu = trim($_POST['lieu']);
-    $type_contrat = $_POST['type_contrat'];
-
-    if (empty($titre) || empty($description) || empty($lieu)) {
-        $erreur = "Veuillez remplir tous les champs obligatoires.";
-    } else {
+    [$offre, $erreur] = lire_offre();
+    if (!$erreur) {
         $stmt = $pdo->prepare("UPDATE offres SET titre=?, description=?, salaire=?, lieu=?, type_contrat=? WHERE id=? AND user_id=?");
-        $stmt->execute([$titre, $description, $salaire, $lieu, $type_contrat, $id, $_SESSION['user_id']]);
+        $stmt->execute([$offre['titre'], $offre['description'], $offre['salaire'] === '' ? null : $offre['salaire'], $offre['lieu'], $offre['type_contrat'], $id, $_SESSION['user_id']]);
         header('Location: offre.php?id=' . $id);
         exit;
     }
 }
-?>
 
-<h1>Modifier l'offre</h1>
-
-<?php if ($erreur): ?>
-    <p class="erreur"><?= htmlspecialchars($erreur) ?></p>
-<?php endif; ?>
-
-<form method="POST">
-    <label>Titre *</label>
-    <input type="text" name="titre" value="<?= htmlspecialchars($offre['titre']) ?>" required>
-
-    <label>Description *</label>
-    <textarea name="description" rows="5" required><?= htmlspecialchars($offre['description']) ?></textarea>
-
-    <label>Lieu *</label>
-    <input type="text" name="lieu" value="<?= htmlspecialchars($offre['lieu']) ?>" required>
-
-    <label>Salaire (€)</label>
-    <input type="number" name="salaire" step="0.01" value="<?= htmlspecialchars($offre['salaire']) ?>">
-
-    <label>Type de contrat *</label>
-    <select name="type_contrat">
-        <?php foreach (['CDI','CDD','Freelance','Stage','Interim'] as $type): ?>
-            <option <?= $offre['type_contrat'] === $type ? 'selected' : '' ?>><?= $type ?></option>
-        <?php endforeach; ?>
-    </select>
-
-    <button type="submit">Enregistrer</button>
-</form>
-
-</main>
-</body>
-</html>
+$titre_page = "Modifier l'offre";
+$bouton = 'Enregistrer';
+include 'header.php';
+include 'formulaire_offre.php';
+include 'footer.php';

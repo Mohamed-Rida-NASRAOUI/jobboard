@@ -1,11 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) session_start();
+require_once 'fonctions.php';
 require_once 'connexion.php';
-
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit;
-}
+exiger_connexion();
 
 $user_id = $_SESSION['user_id'];
 
@@ -38,52 +34,62 @@ $stmt3 = $pdo->prepare("
 $stmt3->execute([$user_id]);
 $mes_candidatures = $stmt3->fetchAll();
 
+$titre_page = 'Mon espace';
 include 'header.php';
 ?>
+<div class="large page">
+    <h1>Mon espace</h1>
 
-<h1>Mon espace</h1>
+    <section class="bloc">
+        <h2><?= h($user['nom']) ?></h2>
+        <p><?= h($user['email']) ?></p>
+        <h3>CV</h3>
+        <p><?= $user['cv'] ? nl2br(h($user['cv'])) : 'Non renseigné' ?></p>
+    </section>
 
-<h2>Mes informations</h2>
-<div class="carte">
-    <p><strong>Nom :</strong> <?= htmlspecialchars($user['nom']) ?></p>
-    <p><strong>Email :</strong> <?= htmlspecialchars($user['email']) ?></p>
-    <p><strong>CV :</strong></p>
-    <p><?= $user['cv'] ? nl2br(htmlspecialchars($user['cv'])) : '<em>Non renseigné</em>' ?></p>
+    <div class="resume"><h2>Mes offres publiées (<?= count($mes_offres) ?>)</h2></div>
+    <?php if (!$mes_offres): ?>
+        <div class="vide"><p>Vous n'avez pas encore publié d'offre.</p><a class="btn" href="creer_offre.php">Publier une offre</a></div>
+    <?php else: ?>
+        <ul class="offres">
+        <?php foreach ($mes_offres as $offre): ?>
+            <li class="offre sans-initiale">
+                <div>
+                    <h3><a href="offre.php?id=<?= (int) $offre['id'] ?>"><?= h($offre['titre']) ?></a></h3>
+                    <div class="infos">
+                        <span class="lieu"><?= icone_lieu() ?><?= h($offre['lieu']) ?></span>
+                        <?= badge($offre['type_contrat']) ?>
+                        <span><?= (int) $offre['nb_candidats'] ?> candidat<?= $offre['nb_candidats'] > 1 ? 's' : '' ?></span>
+                    </div>
+                </div>
+                <div class="actions">
+                    <a class="btn clair" href="modifier_offre.php?id=<?= (int) $offre['id'] ?>">Modifier</a>
+                    <?= bouton_action('supprimer_offre.php', $offre['id'], 'Supprimer', 'btn danger', 'Supprimer définitivement cette offre ?') ?>
+                </div>
+            </li>
+        <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
+    <div class="resume"><h2>Mes candidatures (<?= count($mes_candidatures) ?>)</h2></div>
+    <?php if (!$mes_candidatures): ?>
+        <div class="vide"><p>Vous n'avez postulé à aucune offre.</p><a class="btn" href="offres.php">Voir les offres</a></div>
+    <?php else: ?>
+        <ul class="offres">
+        <?php foreach ($mes_candidatures as $c): ?>
+            <li class="offre sans-initiale">
+                <div>
+                    <h3><a href="offre.php?id=<?= (int) $c['id'] ?>"><?= h($c['titre']) ?></a></h3>
+                    <div class="infos">
+                        <span><?= h($c['entreprise']) ?></span>
+                        <span class="lieu"><?= icone_lieu() ?><?= h($c['lieu']) ?></span>
+                        <?= badge($c['type_contrat']) ?>
+                    </div>
+                </div>
+                <div class="actions"><?= bouton_action('retirer.php', $c['id'], 'Retirer ma candidature', 'btn danger') ?></div>
+            </li>
+        <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
 </div>
-
-<h2>Mes offres publiées (<?= count($mes_offres) ?>)</h2>
-<?php if (empty($mes_offres)): ?>
-    <p>Vous n'avez pas encore publié d'offre. <a href="creer_offre.php">Publier une offre</a></p>
-<?php else: ?>
-    <?php foreach ($mes_offres as $offre): ?>
-        <div class="carte">
-            <h2><?= htmlspecialchars($offre['titre']) ?></h2>
-            <p><strong>Lieu :</strong> <?= htmlspecialchars($offre['lieu']) ?></p>
-            <p><strong>Contrat :</strong> <?= htmlspecialchars($offre['type_contrat']) ?></p>
-            <p><strong>Candidats :</strong> <?= $offre['nb_candidats'] ?></p>
-            <a href="offre.php?id=<?= $offre['id'] ?>">Voir</a>
-            <a href="modifier_offre.php?id=<?= $offre['id'] ?>">Modifier</a>
-            <a href="supprimer_offre.php?id=<?= $offre['id'] ?>" class="btn-danger">Supprimer</a>
-        </div>
-    <?php endforeach; ?>
-<?php endif; ?>
-
-<h2>Mes candidatures (<?= count($mes_candidatures) ?>)</h2>
-<?php if (empty($mes_candidatures)): ?>
-    <p>Vous n'avez postulé à aucune offre.</p>
-<?php else: ?>
-    <?php foreach ($mes_candidatures as $c): ?>
-        <div class="carte">
-            <h2><?= htmlspecialchars($c['titre']) ?></h2>
-            <p><strong>Entreprise :</strong> <?= htmlspecialchars($c['entreprise']) ?></p>
-            <p><strong>Lieu :</strong> <?= htmlspecialchars($c['lieu']) ?></p>
-            <p><strong>Contrat :</strong> <?= htmlspecialchars($c['type_contrat']) ?></p>
-            <a href="offre.php?id=<?= $c['id'] ?>">Voir l'offre</a>
-            <a href="retirer.php?id=<?= $c['id'] ?>" class="btn-danger">Retirer ma candidature</a>
-        </div>
-    <?php endforeach; ?>
-<?php endif; ?>
-
-</main>
-</body>
-</html>
+<?php include 'footer.php'; ?>

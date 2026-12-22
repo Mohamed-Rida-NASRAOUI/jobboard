@@ -1,15 +1,11 @@
 <?php
+require_once 'fonctions.php';
 require_once 'connexion.php';
-session_start();
+$id = exiger_action();
 
-if (!isset($_SESSION['user_id'])) { header('Location: login.php'); exit; }
-
-$id = $_GET['id'] ?? null;
-if (!$id) { header('Location: offres.php'); exit; }
-
-$stmt = $pdo->prepare("INSERT IGNORE INTO candidatures (user_id, offre_id) VALUES (?, ?)");
+// On vérifie que l'offre existe avant d'enregistrer la candidature.
+$stmt = $pdo->prepare("INSERT IGNORE INTO candidatures (user_id, offre_id) SELECT ?, id FROM offres WHERE id = ?");
 $stmt->execute([$_SESSION['user_id'], $id]);
 
 header('Location: offre.php?id=' . $id);
 exit;
-?>

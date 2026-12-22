@@ -1,9 +1,9 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) session_start();
+require_once 'fonctions.php';
 require_once 'connexion.php';
 
-$lieu = trim($_GET['lieu'] ?? '');
-$type_contrat = trim($_GET['type_contrat'] ?? '');
+$lieu = is_string($_GET['lieu'] ?? null) ? trim($_GET['lieu']) : '';
+$type_contrat = is_string($_GET['type_contrat'] ?? null) ? trim($_GET['type_contrat']) : '';
 $tri = $_GET['tri'] ?? '';
 
 $sql = "SELECT offres.*, users.nom AS entreprise FROM offres JOIN users ON offres.user_id = users.id WHERE 1=1";
@@ -14,7 +14,7 @@ if ($lieu !== '') {
     $params[] = '%' . $lieu . '%';
 }
 
-if ($type_contrat !== '') {
+if (isset(CONTRATS[$type_contrat])) {
     $sql .= " AND offres.type_contrat = ?";
     $params[] = $type_contrat;
 }
@@ -24,53 +24,73 @@ if ($tri === 'salaire_asc') {
 } elseif ($tri === 'salaire_desc') {
     $sql .= " ORDER BY offres.salaire DESC";
 } else {
-    $sql .= " ORDER BY offres.created_at DESC";
+    $sql .= " ORDER BY offres.created_at DESC, offres.id DESC";
 }
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $offres = $stmt->fetchAll();
+$nombre = count($offres);
 
+$titre_page = "Offres d'emploi";
 include 'header.php';
 ?>
+<div class="banniere"><div class="large">
+    <h1>Trouvez votre prochain emploi</h1>
+    <p>CDI, CDD, stage, intérim ou freelance, partout en France.</p>
+</div></div>
 
-<h1>Offres d'emploi</h1>
-
-<form method="GET">
-    <input type="text" name="lieu" placeholder="Filtrer par lieu" value="<?= htmlspecialchars($lieu) ?>">
-
-    <select name="type_contrat">
-        <option value="">Tous les contrats</option>
-        <?php foreach (['CDI','CDD','Freelance','Stage','Intérim'] as $type): ?>
-            <option value="<?= $type ?>" <?= $type_contrat === $type ? 'selected' : '' ?>><?= $type ?></option>
-        <?php endforeach; ?>
-    </select>
-
-    <select name="tri">
-        <option value="">Trier par date (défaut)</option>
-        <option value="salaire_asc" <?= $tri === 'salaire_asc' ? 'selected' : '' ?>>Salaire croissant</option>
-        <option value="salaire_desc" <?= $tri === 'salaire_desc' ? 'selected' : '' ?>>Salaire décroissant</option>
-    </select>
-
-    <button type="submit">Filtrer</button>
-    <a href="offres.php">Réinitialiser</a>
-</form>
-
-<?php if (empty($offres)): ?>
-    <p>Aucune offre ne correspond à votre recherche.</p>
-<?php else: ?>
-    <?php foreach ($offres as $offre): ?>
-        <div class="carte">
-            <h2><?= htmlspecialchars($offre['titre']) ?></h2>
-            <p><strong>Entreprise :</strong> <?= htmlspecialchars($offre['entreprise']) ?></p>
-            <p><strong>Lieu :</strong> <?= htmlspecialchars($offre['lieu']) ?></p>
-            <p><strong>Contrat :</strong> <?= htmlspecialchars($offre['type_contrat']) ?></p>
-            <p><strong>Salaire :</strong> <?= htmlspecialchars($offre['salaire']) ?> €</p>
-            <a href="offre.php?id=<?= $offre['id'] ?>">Voir l'offre</a>
+<div class="large">
+    <form class="recherche" method="GET">
+        <div>
+            <label for="lieu">Lieu</label>
+            <input type="text" id="lieu" name="lieu" placeholder="Toulouse, Paris…" value="<?= h($lieu) ?>">
         </div>
-    <?php endforeach; ?>
-<?php endif; ?>
+        <div>
+            <label for="type_contrat">Contrat</label>
+            <select id="type_contrat" name="type_contrat">
+                <option value="">Tous</option>
+                <?php foreach (CONTRATS as $valeur => $texte): ?>
+                    <option value="<?= $valeur ?>" <?= $type_contrat === $valeur ? 'selected' : '' ?>><?= $texte ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div>
+            <label for="tri">Trier par</label>
+            <select id="tri" name="tri">
+                <option value="">Plus récentes</option>
+                <option value="salaire_asc" <?= $tri === 'salaire_asc' ? 'selected' : '' ?>>Salaire croissant</option>
+                <option value="salaire_desc" <?= $tri === 'salaire_desc' ? 'selected' : '' ?>>Salaire décroissant</option>
+            </select>
+        </div>
+        <button type="submit" class="btn jaune">Rechercher</button>
+    </form>
 
-</main>
-</body>
-</html>
+    <div class="resume">
+        <h2><?= $nombre ?> offre<?= $nombre > 1 ? 's' : '' ?></h2>
+        <?php if ($lieu !== '' || $type_contrat !== '' || $tri !== ''): ?><a href="offres.php">Réinitialiser</a><?php endif; ?>
+    </div>
+
+    <?php if (!$offres): ?>
+        <div class="vide"><h3>Aucune offre trouvée</h3><p>Essayez une autre ville ou un autre contrat.</p></div>
+    <?php else: ?>
+        <ul class="offres">
+        <?php foreach ($offres as $offre): ?>
+            <li class="offre">
+                <div class="initiale" aria-hidden="true"><?= initiale($offre['entreprise']) ?></div>
+                <div>
+                    <h3><a href="offre.php?id=<?= (int) $offre['id'] ?>"><?= h($offre['titre']) ?></a></h3>
+                    <div class="infos">
+                        <span><?= h($offre['entreprise']) ?></span>
+                        <span class="lieu"><?= icone_lieu() ?><?= h($offre['lieu']) ?></span>
+                        <?= badge($offre['type_contrat']) ?>
+                    </div>
+                </div>
+                <div class="salaire"><?= euros($offre['salaire']) ?></div>
+                <a class="btn" href="offre.php?id=<?= (int) $offre['id'] ?>" aria-label="Voir l'offre <?= h($offre['titre']) ?>">Voir l'offre</a>
+            </li>
+        <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</div>
+<?php include 'footer.php'; ?>

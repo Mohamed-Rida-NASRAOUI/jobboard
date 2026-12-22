@@ -1,15 +1,10 @@
 <?php
+require_once 'fonctions.php';
 require_once 'connexion.php';
-session_start();
-
-if (!isset($_SESSION['user_id'])) { header('Location: login.php'); exit; }
-
-$id = $_GET['id'] ?? null;
-if (!$id) { header('Location: offres.php'); exit; }
+$id = exiger_action();
 
 $stmt = $pdo->prepare("DELETE FROM candidatures WHERE user_id = ? AND offre_id = ?");
 $stmt->execute([$_SESSION['user_id'], $id]);
 
 header('Location: offre.php?id=' . $id);
 exit;
-?>

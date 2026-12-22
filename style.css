@@ -1,137 +1,106 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+:root{
+  --fond:#f2f6f4; --carte:#fff; --encre:#10231c; --texte:#46574f; --trait:#d6e0db;
+  --vert:#0a6b4a; --vert-fonce:#074a34; --jaune:#ffd447; --rouge:#b3261e;
 }
+*{margin:0;padding:0;box-sizing:border-box}
+body{font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--fond);color:var(--encre)}
+a{color:var(--vert)}
+h1,h2,h3{line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.large{width:min(1080px,100% - 40px);margin-inline:auto}
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f5f5f5;
-    color: #333;
-}
+/* En-tête */
+.haut{background:var(--vert-fonce);color:#fff}
+.haut .large{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:20px;margin-right:auto}
+.logo svg{width:30px;height:30px}
+.haut nav{display:flex;align-items:center;gap:4px 18px}
+.haut nav a{color:#fff;text-decoration:none;padding:9px 0;font-weight:600;font-size:15px}
+.haut nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.haut nav a.plein{background:#fff;color:var(--vert-fonce);padding:9px 16px;border-radius:8px}
 
-header {
-    background: #2c3e50;
-    padding: 15px 30px;
-}
+/* Bannière et recherche */
+.banniere{background:var(--vert-fonce);color:#fff;padding:44px 0 84px}
+.banniere h1{font-size:clamp(30px,5vw,46px);font-weight:700;max-width:18ch}
+.banniere p{color:#c9ded5;margin-top:10px;font-size:17px}
+.recherche{display:grid;grid-template-columns:1.6fr 1fr 1.2fr auto;gap:12px;align-items:end;background:var(--carte);padding:18px;border-radius:14px;margin-top:-52px;box-shadow:0 10px 30px rgba(7,74,52,.14)}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+input,select,textarea{width:100%;height:46px;padding:0 12px;border:1px solid #9fb0a8;border-radius:8px;font:inherit;background:#fff;color:var(--encre)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:0;border-radius:8px;background:var(--vert);color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--vert-fonce)}
+.btn.jaune{background:var(--jaune);color:var(--encre)}
+.btn.jaune:hover{background:#f5c421}
 
-header nav a {
-    color: white;
-    text-decoration: none;
-    margin-right: 20px;
-    font-size: 15px;
-}
+/* Liste */
+.resume{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:32px 0 14px}
+.resume h2{font-size:22px}
+.offres{list-style:none;display:grid;gap:12px;padding-bottom:64px}
+.offre{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:4px 18px;align-items:center;background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:18px 20px;transition:border-color .15s,box-shadow .15s}
+.offre:hover{border-color:var(--vert);box-shadow:0 4px 14px rgba(7,74,52,.1)}
+.initiale{width:52px;height:52px;border-radius:10px;background:#dcebe4;color:var(--vert-fonce);display:grid;place-items:center;font-weight:700;font-size:22px}
+.offre h3{font-size:18px}
+.offre h3 a{color:inherit;text-decoration:none}
+.offre h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.infos{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px;color:var(--texte);font-size:15px}
+.lieu{display:inline-flex;align-items:center;gap:4px}
+.lieu svg{width:16px;height:16px}
+.badge{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px}
+.b-cdi{background:#d3efe1;color:#07513a}.b-cdd{background:#dbe8fb;color:#1c4585}.b-stage{background:#fff0bd;color:#664b00}
+.b-freelance{background:#eadffa;color:#54308a}.b-interim{background:#fde0d2;color:#83330f}
+.salaire{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.vide{background:var(--carte);border:1px dashed #9fb0a8;border-radius:12px;padding:36px 20px;text-align:center;margin-bottom:64px}
 
-header nav a:hover {
-    text-decoration: underline;
-}
+/* Fiche d'une offre */
+.fiche{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;padding:12px 0 64px}
+.retour{display:inline-block;margin-top:24px;padding:8px 0;font-weight:600}
+.bloc{background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:26px}
+.bloc h1{font-size:clamp(25px,4vw,34px);margin:14px 0 4px}
+.bloc h2{font-size:19px;margin:26px 0 8px}
+.bloc p{color:var(--texte);max-width:65ch}
+.bloc dl{display:grid;gap:14px;margin-bottom:20px}
+.bloc dt{font-size:14px;color:var(--texte)}.bloc dd{font-weight:700}
+.bloc .btn{width:100%}
+.note{font-size:14px;margin-top:10px}
 
-header nav span {
-    color: #aaa;
-    font-size: 14px;
-}
+/* Connexion */
+.etroit{width:min(420px,100% - 40px);margin:48px auto 72px}
+.etroit h1{margin-top:0}
+.formulaire{display:grid;gap:16px;margin:20px 0 16px}
 
-main {
-    max-width: 900px;
-    margin: 30px auto;
-    padding: 0 20px;
+@media(max-width:820px){
+  .recherche{grid-template-columns:1fr 1fr}
+  .recherche>:first-child{grid-column:1/-1}
+  .recherche .btn{grid-column:1/-1}
+  .offre{grid-template-columns:44px minmax(0,1fr);padding:16px;gap:10px 14px;align-items:start}
+  .initiale{width:44px;height:44px;font-size:19px}
+  .salaire{grid-column:2;text-align:left}
+  .offre>.btn{grid-column:1/-1}
+  .fiche{grid-template-columns:minmax(0,1fr)}
 }
+@media(max-width:480px){.haut nav{gap:4px 14px}.haut nav a{font-size:14px}.haut nav a.plein{padding:9px 12px}.logo{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-h1 {
-    margin-bottom: 20px;
-    color: #2c3e50;
-}
-
-h2 {
-    margin: 20px 0 10px;
-    color: #2c3e50;
-}
-
-.carte {
-    background: white;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-.carte h2, .carte h3 {
-    margin-bottom: 8px;
-}
-
-.carte p {
-    margin-bottom: 5px;
-    color: #555;
-}
-
-.carte a {
-    display: inline-block;
-    margin-top: 10px;
-    margin-right: 10px;
-    color: #2c3e50;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-form {
-    background: white;
-    padding: 25px;
-    border-radius: 8px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    max-width: 600px;
-}
-
-label {
-    display: block;
-    margin-top: 15px;
-    margin-bottom: 5px;
-    font-weight: bold;
-}
-
-input, textarea, select {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    font-size: 14px;
-}
-
-button, .btn {
-    display: inline-block;
-    margin-top: 20px;
-    padding: 10px 25px;
-    background: #2c3e50;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    text-decoration: none;
-    font-size: 15px;
-}
-
-button:hover, .btn:hover {
-    background: #1a252f;
-}
-
-.btn-danger {
-    display: inline-block;
-    margin-top: 10px;
-    padding: 8px 15px;
-    background: #e74c3c;
-    color: white;
-    border-radius: 5px;
-    text-decoration: none;
-    font-size: 14px;
-}
-
-.btn-danger:hover {
-    background: #c0392b;
-}
-
-.erreur {
-    background: #fde8e8;
-    color: #e74c3c;
-    padding: 10px 15px;
-    border-radius: 5px;
-    margin-bottom: 15px;
-}
+/* Pages connectées */
+textarea{height:auto;padding:10px 12px;resize:vertical}
+.page{padding-top:32px}
+.page>h1{font-size:clamp(26px,4vw,34px);margin-bottom:18px}
+.page .offres{padding-bottom:16px}
+.etroit.moyen{width:min(640px,100% - 40px)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bloc>h2:first-child{margin-top:0}
+.bloc h3{font-size:16px;margin-top:16px}
+.fiche section.bloc{margin-top:16px}
+.candidat{border-top:1px solid var(--trait);margin-top:14px}
+aside .action,aside .btn+.btn{margin-top:10px}
+.btn.clair{background:#dcebe4;color:var(--vert-fonce)}
+.btn.clair:hover{background:#c8dfd5}
+.btn.danger{background:#fff;color:var(--rouge);border:1px solid var(--rouge)}
+.btn.danger:hover{background:var(--rouge);color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.offre.sans-initiale{grid-template-columns:minmax(0,1fr) auto}
+.vide .btn{margin-top:14px}
+.ok{background:#d3efe1;color:#07513a!important;font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:10px}
+.erreur{background:#fce8e6;color:var(--rouge)!important;font-weight:600;padding:10px 14px;border-radius:8px;margin-top:14px}
+.offre h3,.bloc h1,.bloc p{overflow-wrap:anywhere}
+@media(max-width:820px){.offre.sans-initiale{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.deux{grid-template-columns:minmax(0,1fr)}.bloc{padding:20px}}
